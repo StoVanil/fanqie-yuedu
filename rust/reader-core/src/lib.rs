@@ -518,13 +518,13 @@ mod tests {
 
         zip.start_file("OEBPS/content.opf", opts).unwrap();
         zip.write_all(
-            br#"<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>测试 EPUB</dc:title><dc:creator>作者甲</dc:creator><dc:language>zh</dc:language></metadata><manifest><item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="cov" href="cover.png" media-type="image/png" properties="cover-image"/></manifest><spine toc="ncx"><itemref idref="ch1"/></spine></package>"#,
+            r#"<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>测试 EPUB</dc:title><dc:creator>作者甲</dc:creator><dc:language>zh</dc:language></metadata><manifest><item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="cov" href="cover.png" media-type="image/png" properties="cover-image"/></manifest><spine toc="ncx"><itemref idref="ch1"/></spine></package>"#.as_bytes(),
         )
         .unwrap();
 
         zip.start_file("OEBPS/toc.ncx", opts).unwrap();
         zip.write_all(
-            br#"<?xml version="1.0"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap><navPoint id="n1"><navLabel><text>卷一 启程</text></navLabel><content src="ch1.xhtml"/></navPoint></navMap></ncx>"#,
+            r#"<?xml version="1.0"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap><navPoint id="n1"><navLabel><text>卷一 启程</text></navLabel><content src="ch1.xhtml"/></navPoint></navMap></ncx>"#.as_bytes(),
         )
         .unwrap();
 

@@ -53,7 +53,7 @@ pub fn detect_encoding_from_bytes(bytes: &[u8]) -> &'static Encoding {
     let mut detector = EncodingDetector::new();
     detector.feed(bytes, true);
     let guessed = detector.guess(None, true);
-    if guessed == encoding_rs::GBK || guessed == encoding_rs::HZ {
+    if guessed == encoding_rs::GBK {
         return encoding_rs::GB18030;
     }
     guessed
@@ -89,7 +89,7 @@ pub fn index_txt_file(path: &Path, title_hint: Option<&str>, custom_regex: Optio
     // To keep exact byte offsets even for multi-byte non-UTF-8 encodings, scan line by line in raw bytes.
     let re = build_chapter_regex(custom_regex)?;
     let mut chapters = Vec::new();
-    let mut offset: u64 = bom_skip as u64;
+    let offset: u64 = bom_skip as u64;
     let total = bytes.len() as u64;
 
     if encoding == encoding_rs::UTF_16LE || encoding == encoding_rs::UTF_16BE {

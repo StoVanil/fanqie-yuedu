@@ -236,7 +236,8 @@ fn parse_opf(xml: &str, opf_dir: &str) -> ReaderResult<ParsedOpf> {
                 }
             }
             Ok(Event::Empty(e)) => {
-                let lname = local_name(e.name().as_ref());
+                let qname = e.name();
+                let lname = local_name(qname.as_ref());
                 match lname {
                     "meta" => {
                         if attr_value(&e, "name").as_deref() == Some("cover") {
@@ -274,7 +275,8 @@ fn parse_opf(xml: &str, opf_dir: &str) -> ReaderResult<ParsedOpf> {
                 }
             }
             Ok(Event::End(e)) => {
-                let lname = local_name(e.name().as_ref());
+                let qname = e.name();
+                let lname = local_name(qname.as_ref());
                 if current_meta_tag.as_deref() == Some(lname) {
                     current_meta_tag = None;
                 }
@@ -481,7 +483,8 @@ fn parse_xhtml_to_blocks(xhtml: &str, chapter_dir: &str) -> Vec<ChapterBlock> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
-                let tag = local_name(e.name().as_ref());
+                let qname = e.name();
+                let tag = local_name(qname.as_ref());
                 if tag == "body" {
                     in_body = true;
                 } else if in_body {
@@ -537,7 +540,8 @@ fn parse_xhtml_to_blocks(xhtml: &str, chapter_dir: &str) -> Vec<ChapterBlock> {
             }
             Ok(Event::Empty(e)) => {
                 if in_body && skip_depth == 0 {
-                    let tag = local_name(e.name().as_ref());
+                    let qname = e.name();
+                    let tag = local_name(qname.as_ref());
                     if tag == "br" && cur_kind.is_some() {
                         cur_text.push(' ');
                     } else if tag == "img" {
@@ -568,7 +572,8 @@ fn parse_xhtml_to_blocks(xhtml: &str, chapter_dir: &str) -> Vec<ChapterBlock> {
                 }
             }
             Ok(Event::End(e)) => {
-                let tag = local_name(e.name().as_ref());
+                let qname = e.name();
+                let tag = local_name(qname.as_ref());
                 if tag == "body" {
                     flush_block(&mut blocks, &mut cur_kind, &mut cur_level, &mut cur_text, &mut cur_anchor);
                     in_body = false;
