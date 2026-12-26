@@ -108,10 +108,13 @@ check_elf64_16k "${JNILIBS_DIR}/x86_64/libreader_core.so"
 
 echo "=== Generating UniFFI Kotlin bindings ==="
 unset RUSTFLAGS || true
-cargo run --manifest-path "${RUST_DIR}/Cargo.toml" -p uniffi-bindgen -- \
-    generate \
-    --library "${JNILIBS_DIR}/arm64-v8a/libreader_core.so" \
-    --language kotlin \
-    --out-dir "${OUT_KOTLIN_DIR}"
+(
+    cd "${RUST_DIR}"
+    cargo run -p uniffi-bindgen -- \
+        generate \
+        --library "${JNILIBS_DIR}/arm64-v8a/libreader_core.so" \
+        --language kotlin \
+        --out-dir "${OUT_KOTLIN_DIR}"
+)
 
 echo "=== Done building Rust Android core & bindings ==="
