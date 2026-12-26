@@ -36,7 +36,7 @@ pub fn parse_epub_metadata(path: &Path) -> ReaderResult<EpubMetaResult> {
     let container_xml = read_zip_string(&mut archive, "META-INF/container.xml")?;
     let opf_path = parse_container_rootfile(&container_xml)
         .ok_or_else(|| ReaderError::Parse {
-            message: "EPUB container.xml 缺少 rootfile".into(),
+            detail: "EPUB container.xml 缺少 rootfile".into(),
         })?;
     let opf_dir = parent_dir(&opf_path);
     let opf_xml = read_zip_string(&mut archive, &opf_path)?;
@@ -90,7 +90,7 @@ pub fn parse_epub_metadata(path: &Path) -> ReaderResult<EpubMetaResult> {
 
     if chapters.is_empty() {
         return Err(ReaderError::Parse {
-            message: "EPUB 中未找到有效章节 (spine 为空)".into(),
+            detail: "EPUB 中未找到有效章节 (spine 为空)".into(),
         });
     }
 
@@ -284,7 +284,7 @@ fn parse_opf(xml: &str, opf_dir: &str) -> ReaderResult<ParsedOpf> {
             Ok(Event::Eof) => break,
             Err(e) => {
                 return Err(ReaderError::Parse {
-                    message: format!("OPF XML 解析错误: {e}"),
+                    detail: format!("OPF XML 解析错误: {e}"),
                 });
             }
             _ => {}
@@ -635,7 +635,7 @@ fn read_zip_bytes(archive: &mut ZipArchive<File>, path: &str) -> ReaderResult<Ve
         }
     }
     Err(ReaderError::NotFound {
-        message: format!("EPUB 内未找到条目: {normalized}"),
+        detail: format!("EPUB 内未找到条目: {normalized}"),
     })
 }
 

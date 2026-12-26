@@ -266,7 +266,7 @@ impl Database {
             .query_row(params![book_id], row_to_book_summary)
             .optional()?
             .ok_or_else(|| ReaderError::NotFound {
-                message: format!("未找到书籍: {book_id}"),
+                detail: format!("未找到书籍: {book_id}"),
             })?;
         book.shelf_ids = self.get_book_shelf_ids(&book.id)?;
         Ok(book)
@@ -286,7 +286,7 @@ impl Database {
             )
             .optional()?
             .ok_or_else(|| ReaderError::NotFound {
-                message: format!("未找到书籍: {book_id}"),
+                detail: format!("未找到书籍: {book_id}"),
             })
     }
 
@@ -450,7 +450,7 @@ impl Database {
         let trimmed = name.trim();
         if trimmed.is_empty() {
             return Err(ReaderError::InvalidInput {
-                message: "书架名称不能为空".into(),
+                detail: "书架名称不能为空".into(),
             });
         }
         let id = format!("shelf_{}", Uuid::new_v4().simple());
@@ -478,7 +478,7 @@ impl Database {
             .optional()?;
         if is_system == Some(1) {
             return Err(ReaderError::InvalidInput {
-                message: "系统默认书架不可删除".into(),
+                detail: "系统默认书架不可删除".into(),
             });
         }
         self.conn.execute("DELETE FROM shelves WHERE id = ?1", params![shelf_id])?;
@@ -561,7 +561,7 @@ impl Database {
             )
             .optional()?
             .ok_or_else(|| ReaderError::NotFound {
-                message: format!("未找到章节: {book_id}#{chapter_index}"),
+                detail: format!("未找到章节: {book_id}#{chapter_index}"),
             })
     }
 

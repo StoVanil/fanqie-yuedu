@@ -62,7 +62,7 @@ pub fn detect_encoding_from_bytes(bytes: &[u8]) -> &'static Encoding {
 pub fn index_txt_file(path: &Path, title_hint: Option<&str>, custom_regex: Option<&str>) -> ReaderResult<TxtIndexResult> {
     if !path.exists() {
         return Err(ReaderError::NotFound {
-            message: format!("文件不存在: {}", path.display()),
+            detail: format!("文件不存在: {}", path.display()),
         });
     }
     let file_len = std::fs::metadata(path)?.len();
@@ -230,7 +230,7 @@ pub fn read_txt_chapter_blocks(
 ) -> ReaderResult<Vec<ChapterBlock>> {
     if !path.exists() {
         return Err(ReaderError::NotFound {
-            message: format!("文件不存在: {}", path.display()),
+            detail: format!("文件不存在: {}", path.display()),
         });
     }
     let encoding = Encoding::for_label(encoding_label.as_bytes()).unwrap_or(encoding_rs::UTF_8);

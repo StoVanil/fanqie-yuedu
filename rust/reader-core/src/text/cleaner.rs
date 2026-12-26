@@ -46,7 +46,7 @@ pub fn apply_rules_to_blocks(
 pub fn validate_rule(pattern: &str, is_regex: bool) -> ReaderResult<()> {
     if pattern.is_empty() {
         return Err(crate::error::ReaderError::InvalidInput {
-            message: "匹配规则不能为空".into(),
+            detail: "匹配规则不能为空".into(),
         });
     }
     if is_regex {

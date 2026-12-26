@@ -299,7 +299,7 @@ impl CoreEngine {
             b
         } else {
             let path_str = local_path.ok_or_else(|| ReaderError::NotFound {
-                message: "章节正文未缓存且无本地文件路径".into(),
+                detail: "章节正文未缓存且无本地文件路径".into(),
             })?;
             let path = Path::new(&path_str);
             let loaded = match origin {
@@ -315,7 +315,7 @@ impl CoreEngine {
                 }
                 _ => {
                     return Err(ReaderError::NotFound {
-                        message: "在线书源将在第二轮接入".into(),
+                        detail: "在线书源将在第二轮接入".into(),
                     })
                 }
             };
@@ -350,11 +350,11 @@ impl CoreEngine {
         };
         if origin != OriginType::LocalEpub {
             return Err(ReaderError::InvalidInput {
-                message: "仅 EPUB 书籍支持内嵌资源读取".into(),
+                detail: "仅 EPUB 书籍支持内嵌资源读取".into(),
             });
         }
         let path_str = local_path.ok_or_else(|| ReaderError::NotFound {
-            message: "未找到 EPUB 文件路径".into(),
+            detail: "未找到 EPUB 文件路径".into(),
         })?;
         epub::read_epub_resource_bytes(Path::new(&path_str), &href)
     }
@@ -440,7 +440,7 @@ impl CoreEngine {
 
 fn lock_err<T>(e: std::sync::PoisonError<T>) -> ReaderError {
     ReaderError::Internal {
-        message: format!("数据库锁异常: {e}"),
+        detail: format!("数据库锁异常: {e}"),
     }
 }
 
