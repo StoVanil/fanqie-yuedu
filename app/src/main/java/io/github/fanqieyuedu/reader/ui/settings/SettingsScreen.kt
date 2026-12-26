@@ -121,14 +121,14 @@ fun SettingsScreen(
                     ArrowPreference(
                         title = "清除临时浏览缓存",
                         summary = storageStats?.let {
-                            "${it.tempCacheEntries} 章 · ${formatBytes(it.tempCacheBytes)}（不影响书架、进度与离线正文）"
+                            "${it.tempCacheEntries} 章 · ${formatBytes(it.tempCacheBytes.toLong())}（不影响书架、进度与离线正文）"
                         } ?: "统计中...",
                         onClick = onClearTempCache,
                     )
                     ArrowPreference(
                         title = "删除离线正文缓存",
                         summary = storageStats?.let {
-                            "${it.offlineCacheEntries} 章 · ${formatBytes(it.offlineCacheBytes)}（保留书架与进度）"
+                            "${it.offlineCacheEntries} 章 · ${formatBytes(it.offlineCacheBytes.toLong())}（保留书架与进度）"
                         } ?: "统计中...",
                         onClick = onClearOfflineCache,
                     )

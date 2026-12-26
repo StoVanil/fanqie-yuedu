@@ -13,4 +13,4 @@ opt-level = 1
 opt-level = "z"
 lto = "thin"
 codegen-units = 1
-strip = "symbols"
+strip = "debuginfo"

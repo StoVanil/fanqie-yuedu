@@ -117,4 +117,5 @@ unset RUSTFLAGS || true
         --out-dir "${OUT_KOTLIN_DIR}"
 )
 
+ls -la "${OUT_KOTLIN_DIR}/uniffi/reader_core/reader_core.kt"
 echo "=== Done building Rust Android core & bindings ==="

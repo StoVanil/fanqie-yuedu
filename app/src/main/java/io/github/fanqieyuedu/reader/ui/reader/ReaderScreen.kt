@@ -396,7 +396,7 @@ fun ReaderScreen(
                     val shown = if (tocReversed) chapters.reversed() else chapters
                     val curCh = currentPage?.chapterIndex ?: -1
                     LazyColumn(modifier = Modifier.weight(1f)) {
-                        items(shown, key = { it.index }) { ch ->
+                        items(shown, key = { it.index.toInt() }) { ch ->
                             val selected = ch.index.toInt() == curCh
                             Row(
                                 modifier = Modifier
