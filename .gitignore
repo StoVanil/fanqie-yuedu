@@ -1,0 +1,22 @@
+# Local / IDE
+local.properties
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Gradle / Android build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+dist/
+*.apk
+*.aab
+captures/
+
+# Rust build outputs & generated artifacts
+rust/target/
+app/src/main/jniLibs/
+app/src/main/java/uniffi/

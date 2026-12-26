@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["reader-core", "uniffi-bindgen"]
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
