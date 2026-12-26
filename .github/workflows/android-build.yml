@@ -6,6 +6,7 @@ on:
       - main
     tags:
       - "v*"
+      - "dev"
   pull_request:
     branches:
       - main
@@ -102,6 +103,8 @@ jobs:
           PY
           mkdir -p dist
           cp -f "${APK}" dist/FanqieYuedu-debug.apk
+          (cd dist && sha256sum FanqieYuedu-debug.apk > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
           ls -lh dist/FanqieYuedu-debug.apk
 
       - name: Upload APK artifact
@@ -111,12 +114,60 @@ jobs:
           path: dist/FanqieYuedu-debug.apk
           if-no-files-found: error
 
-      - name: Publish GitHub Release on version tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release on tag (v* / dev)
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/tags/dev'
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            dist/FanqieYuedu-debug.apk \
-            --title "番茄悦读 ${GITHUB_REF_NAME}" \
-            --generate-notes
+          set -euo pipefail
+          SHA="$(awk '{print $1}' dist/SHA256SUMS.txt)"
+          SIZE="$(stat -c%s dist/FanqieYuedu-debug.apk)"
+          if [[ "${GITHUB_REF_NAME}" == "dev" ]]; then
+            cat > dist/release-notes.md <<EOF
+          ## 番茄悦读 dev（第一轮核心闭环）
+
+          前后端合并单 APK 架构：**Kotlin + Jetpack Compose + Miuix 0.9.4** 前端 + **进程内 Rust Core（UniFFI）** 后端。
+
+          ### 本版内容
+          - **Miuix 界面与墨水屏模式**：4-Tab 导航（书架 / 发现 / 听书 / 我的）、仿语阅悬浮听书胶囊、浅色 / 深色 / Monet 动态配色，以及墨水屏全局零动画高对比瞬切模式。
+          - **统一书库与同架/分书架**：SQLite (WAL) 存储，支持「全部同架 / 在线书架 / 本地书库 / 自定义分书架」多对多归类、网格/列表切换、搜索、置顶。
+          - **本地 TXT / EPUB 解析**：Rust 自动编码侦测（UTF-8 / GB18030 / UTF-16）与字节偏移分章、EPUB 流式解析与封面提取、净化替换规则（兼容 Legado ReplaceRule）。
+          - **原生极速排版引擎**：参考书巢（shuchao），基于原生 \`StaticLayout\` + Canvas 绘制（无 WebView），支持 \`PageHint\` 排版指纹、邻章预排、音量键翻页、目录/书签与外置字体导入。
+          - **双引擎听书**：Android 系统 TTS（按 Rust 精确 UTF-16 分句偏移逐句高亮 + 自动翻页）+ Media3 ExoPlayer（\`MediaLibraryService\`）音频引擎，支持语速、音色选择与睡眠定时。
+
+          ### 第二轮规划
+          - 番茄兼容 HTTP 网关（\`fanqie-mcp-server\` 协议，可配置端点）
+          - Legado JSON 书源引擎（含轻量纯 Rust JS 沙箱）
+          - 兼容 \`novel-sound\` v1.0 规范的 ZIP WASM 插件宿主（\`wasmi\`）
+
+          ### 安装包校验
+          - 文件名：\`FanqieYuedu-debug.apk\`
+          - 大小：\`${SIZE}\` bytes
+          - SHA-256：\`${SHA}\`
+          - 内嵌 ABI：\`arm64-v8a\`、\`armeabi-v7a\`、\`x86_64\`（64 位 \`libreader_core.so\` 已通过 16 KiB \`PT_LOAD\` 页对齐校验）
+          - 构建提交：\`${GITHUB_SHA}\`
+          - Actions 运行：https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          EOF
+            sed -i 's/^          //' dist/release-notes.md
+            if gh release view dev >/dev/null 2>&1; then
+              gh release upload dev dist/FanqieYuedu-debug.apk dist/SHA256SUMS.txt --clobber
+              gh release edit dev \
+                --title "番茄悦读 dev" \
+                --notes-file dist/release-notes.md \
+                --prerelease \
+                --target "${GITHUB_SHA}"
+            else
+              gh release create dev \
+                dist/FanqieYuedu-debug.apk dist/SHA256SUMS.txt \
+                --title "番茄悦读 dev" \
+                --notes-file dist/release-notes.md \
+                --prerelease \
+                --target "${GITHUB_SHA}"
+            fi
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              dist/FanqieYuedu-debug.apk dist/SHA256SUMS.txt \
+              --title "番茄悦读 ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
